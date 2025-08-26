@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الطلاب - حفظ تلقائي</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --dark-color: #34495e;
+            --light-color: #ecf0f1;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .form-section, .data-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            color: var(--dark-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-color);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        
+        button {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-delete {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--light-color);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .actions button {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .empty-message {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 20px;
+            font-style: italic;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            color: #7f8c8d;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>نظام إدارة الطلاب</h1>
+            <p class="description">سيتم حفظ البيانات تلقائياً حتى بعد إغلاق المتصفح</p>
+        </header>
+        
+        <div class="alert alert-success" id="alert"></div>
+        
+        <div class="main-content">
+            <section class="form-section">
+                <h2 class="section-title">إضافة طالب جديد</h2>
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label for="name">اسم الطالب</label>
+                        <input type="text" id="name" required placeholder="أدخل اسم الطالب">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="grade">الدرجة</label>
+                        <input type="number" id="grade" min="0" max="100" required placeholder="أدخل الدرجة (0-100)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="behavior">التقييم السلوكي</label>
+                        <select id="behavior" required>
+                            <option value="">اختر التقييم السلوكي</option>
+                            <option value="ممتاز">ممتاز</option>
+                            <option value="جيد جداً">جيد جداً</option>
+                            <option value="جيد">جيد</option>
+                            <option value="مقبول">مقبول</option>
+                            <option value="ضعيف">ضعيف</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">ملاحظات</label>
+                        <input type="text" id="notes" placeholder="أدخل أي ملاحظات إضافية">
+                    </div>
+                    
+                    <button type="submit" class="btn-success">إضافة الطالب</button>
+                </form>
+            </section>
+            
+            <section class="data-section">
+                <h2 class="section-title">قائمة الطلاب</h2>
+                <div id="studentsList">
+                    <p class="empty-message">لا يوجد طلاب مسجلين بعد</p>
+                </div>
+                
+                <div id="actions" style="display: none; margin-top: 20px;">
+                    <button id="clearAll" class="btn-delete">حذف جميع البيانات</button>
+                </div>
+            </section>
+        </div>
+        
+        <div class="footer">
+            <p>جميع البيانات محفوظة تلقائياً في المتصفح</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const studentForm = document.getElementById('studentForm');
+            const studentsList = document.getElementById('studentsList');
+            const clearAllBtn = document.getElementById('clearAll');
+            const alert = document.getElementById('alert');
+            const actions = document.getElementById('actions');
+            
+            let students = JSON.parse(localStorage.getItem('students')) || [];
+            
+            // عرض البيانات عند تحميل الصفحة
+            displayStudents();
+            
+            // إضافة طالب جديد
+            studentForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('name').value;
+                const grade = document.getElementById('grade').value;
+                const behavior = document.getElementById('behavior').value;
+                const notes = document.getElementById('notes').value;
+                
+                const student = {
+                    id: Date.now(),
+                    name,
+                    grade,
+                    behavior,
+                    notes
+                };
+                
+                students.push(student);
+                saveStudents();
+                displayStudents();
+                showAlert('تم إضافة الطالب بنجاح');
+                
+                // إعادة تعيين النموذج
+                studentForm.reset();
+            });
+            
+            // حذف جميع البيانات
+            clearAllBtn.addEventListener('click', function() {
+                if (confirm('هل أنت متأكد من أنك تريد حذف جميع بيانات الطلاب؟')) {
+                    students = [];
+                    saveStudents();
+                    displayStudents();
+                    showAlert('تم حذف جميع البيانات');
+                }
+            });
+            
+            // حفظ البيانات في localStorage
+            function saveStudents() {
+                localStorage.setItem('students', JSON.stringify(students));
+            }
+            
+            // عرض البيانات
+            function displayStudents() {
+                if (students.length === 0) {
+                    studentsList.innerHTML = '<p class="empty-message">لا يوجد طلاب مسجلين بعد</p>';
+                    actions.style.display = 'none';
+                    return;
+                }
+                
+                actions.style.display = 'block';
+                
+                let tableHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>الدرجة</th>
+                                <th>السلوك</th>
+                                <th>ملاحظات</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                students.forEach(student => {
+                    tableHTML += `
+                        <tr>
+                            <td>${student.name}</td>
+                            <td>${student.grade}</td>
+                            <td>${student.behavior}</td>
+                            <td>${student.notes || '-'}</td>
+                            <td class="actions">
+                                <button class="btn-delete" onclick="deleteStudent(${student.id})">حذف</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += `
+                        </tbody>
+                    </table>
+                `;
+                
+                studentsList.innerHTML = tableHTML;
+            }
+            
+            // حذف طالب
+            window.deleteStudent = function(id) {
+                if (confirm('هل أنت متأكد من أنك تريد حذف هذا الطالب؟')) {
+                    students = students.filter(student => student.id !== id);
+                    saveStudents();
+                    displayStudents();
+                    showAlert('تم حذف الطالب بنجاح');
+                }
+            };
+            
+            // عرض رسالة تنبيه
+            function showAlert(message) {
+                alert.textContent = message;
+                alert.style.display = 'block';
+                
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
