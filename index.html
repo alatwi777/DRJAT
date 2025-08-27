@@ -3,18 +3,1043 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام المدرسة</title>
+    <title>نظام المدرسة - مع الحفظ التلقائي</title>
     <style>
-        /* أنماط CSS الموجودة لديك تبقى كما هي */
-        /* ... */
+        /* أنماط CSS الأساسية */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tabs-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            margin: 0;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px solid #D4AF37;
+            border-radius: 30px;
+            background-color: white;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab:hover {
+            background-color: #D4AF37;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tab.active {
+            background-color: #D4AF37;
+            color: white;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 80%;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* إطار اختيار الصفوف */
+        .grades-frame {
+            border: 2px solid #D4AF37;
+            border-radius: 10px;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            background-color: #fffdf6;
+            max-width: 500px;
+            margin: 0 auto 20px;
+            animation: slideUp 0.5s ease;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .grades-frame h3 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .grade-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        .grade-btn {
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 2px solid #D4AF37;
+            border-radius: 30px;
+            background-color: white;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .grade-btn:hover {
+            background-color: #D4AF37;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .grade-btn.active {
+            background-color: #D4AF37;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* حقول الإدخال والأزرار */
+        .student-form {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .form-group {
+            margin-bottom: 0;
+        }
+        
+        .student-input {
+            width: 250px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            background-color: #D4AF37;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            height: 40px;
+            white-space: nowrap;
+        }
+        
+        .export-btn {
+            background-color: #2c3e50;
+            margin-left: 10px;
+        }
+        
+        .btn:hover {
+            background-color: #c9a227;
+        }
+        
+        .export-btn:hover {
+            background-color: #1a252f;
+        }
+        
+        .multi-student-textarea {
+            width: 100%;
+            max-width: 500px;
+            height: 120px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+        
+        /* تصفية الصفوف */
+        .grade-filter {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .grade-filter select {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        /* جدول الطلاب */
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .students-table th {
+            border: 2px solid #2c3e50;
+            padding: 12px;
+            text-align: center;
+            background-color: #D4AF37;
+            color: white;
+            font-weight: bold;
+            position: relative;
+        }
+        
+        .students-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .students-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        #behaviorTable th {
+            border: 2px solid #2c3e50;
+            background-color: #D4AF37;
+            color: white;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 2px solid #D4AF37;
+            border-radius: 30px;
+            background-color: white;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .action-btn:hover {
+            background-color: #D4AF37;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .save-btn {
+            border-color: #28a745;
+            color: #28a745;
+        }
+        
+        .save-btn:hover {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .delete-btn {
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+        
+        .delete-btn:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .behavior-select {
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            min-width: 120px;
+        }
+        
+        .score-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .score-btn {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: none;
+            background-color: #D4AF37;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .score-value {
+            min-width: 30px;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .notes-input {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        
+        .whatsapp-btn {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .behavior-history {
+            text-align: right;
+            padding: 5px;
+        }
+        
+        .behavior-item {
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .behavior-date {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .books-iframe {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        /* تبويب الوسائط */
+        .media-upload-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        
+        .media-grade-btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid #2c3e50;
+            border-radius: 30px;
+            background-color: white;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .media-grade-btn:hover {
+            background-color: #2c3e50;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .media-grade-btn.active {
+            background-color: #2c3e50;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .media-files-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .media-file-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            background-color: white;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .media-file-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .media-file-card img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .media-file-card img:hover {
+            transform: scale(1.05);
+        }
+        
+        .media-file-card video {
+            max-width: 100%;
+            border-radius: 5px;
+        }
+        
+        .media-file-info {
+            margin-top: 8px;
+        }
+        
+        .media-file-name {
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .media-file-grade {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .media-file-delete {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background-color: rgba(220, 53, 69, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+        
+        .file-input-label {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #D4AF37;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        .file-input-label:hover {
+            background-color: #c9a227;
+            transform: translateY(-2px);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        /* نافذة عرض الصورة الكاملة */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            animation: zoomIn 0.3s;
+            cursor: zoom-in;
+            transition: transform 0.3s;
+        }
+        
+        .modal-content.zoomed {
+            cursor: zoom-out;
+            transform: scale(1.5);
+        }
+        
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        
+        /* شريط التقدم */
+        .file-upload-progress {
+            width: 100%;
+            margin: 10px 0;
+            display: none;
+            animation: slideUp 0.5s;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #D4AF37;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .upload-status {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+        
+        /* رسائل التنبيه */
+        .alert {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            border-radius: 5px;
+            color: white;
+            z-index: 1000;
+            max-width: 80%;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.5s, fadeOut 0.5s 4.5s forwards;
+        }
+        
+        .alert-success {
+            background-color: #28a745;
+        }
+        
+        .alert-error {
+            background-color: #dc3545;
+        }
+        
+        .alert-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .alert-info {
+            background-color: #17a2b8;
+        }
+        
+        @keyframes fadeOut {
+            to { opacity: 0; bottom: 0; }
+        }
+        
+        /* تبويب يوتيوب */
+        .youtube-form {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .youtube-form h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        .youtube-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .youtube-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .youtube-input:focus {
+            border-color: #ff4b2b;
+            outline: none;
+        }
+        
+        .youtube-add-btn {
+            background: #ff0000;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .youtube-add-btn:hover {
+            background: #cc0000;
+        }
+        
+        .youtube-videos-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .youtube-video-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .youtube-video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .youtube-video-iframe {
+            width: 100%;
+            height: 200px;
+            border: none;
+        }
+        
+        .youtube-video-info {
+            padding: 15px;
+        }
+        
+        .youtube-video-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        
+        .youtube-video-date {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        
+        .youtube-video-actions {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .youtube-watch-btn {
+            background: #ff0000;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .youtube-watch-btn:hover {
+            background: #cc0000;
+        }
+        
+        .youtube-delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .youtube-delete-btn:hover {
+            background: #c0392b;
+        }
+        
+        .youtube-empty {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            grid-column: 1 / -1;
+        }
+        
+        /* تحسينات للهواتف */
+        @media (max-width: 768px) {
+            .tabs-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab {
+                margin: 5px 0;
+                width: 80%;
+                text-align: center;
+            }
+            
+            .tab-content {
+                width: 90%;
+                padding: 15px;
+            }
+            
+            .student-form {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .student-input {
+                width: 100%;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-top: 10px;
+            }
+            
+            .grade-options {
+                flex-direction: row;
+                justify-content: center;
+            }
+            
+            .books-iframe {
+                height: 400px;
+            }
+            
+            .grade-filter {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .grade-btn {
+                padding: 5px 10px;
+                font-size: 13px;
+            }
+            
+            .grades-frame {
+                padding: 8px 10px;
+                width: 90%;
+            }
+            
+            .media-files-container {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .media-grade-btn {
+                padding: 8px 15px;
+                font-size: 14px;
+                min-width: 100px;
+            }
+            
+            .youtube-input-group {
+                flex-direction: column;
+            }
+            
+            .youtube-videos-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .media-files-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                max-width: 95%;
+                max-height: 80%;
+            }
+        }
+        
+        /* شريط الحالة */
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #2c3e50;
+            color: white;
+            padding: 8px 15px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 1000;
+        }
+        
+        .auto-save-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .save-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #28a745;
+            display: inline-block;
+        }
+        
+        .save-indicator.saving {
+            background-color: #ffc107;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
     </style>
 </head>
 <body>
-    <!-- HTML الموجود يبقى كما هو -->
-    <!-- ... -->
+    <div class="header">
+        <h1>متـوسطة الحــــسـيـن بـن عــلــي</h1>
+        <p>نظام إدارة المدرسة مع الحفظ التلقائي</p>
+    </div>
+    
+    <div class="tabs-container">
+        <div class="tab active" onclick="openTab(event, 'attendance')">الكشف</div>
+        <div class="tab" onclick="openTab(event, 'behavior')">جدول السلوك</div>
+        <div class="tab" onclick="openTab(event, 'books')">الكتب الدراسية</div>
+        <div class="tab" onclick="openTab(event, 'media')">الوسائط</div>
+        <div class="tab" onclick="openTab(event, 'youtube')">يوتيوب</div>
+    </div>
+    
+    <!-- تبويب الكشف -->
+    <div id="attendance" class="tab-content active">
+        <div class="grades-frame">
+            <h3>اختر الصف الافتراضي:</h3>
+            <div class="grade-options">
+                <button class="grade-btn" onclick="selectGrade('أول1')">أول1</button>
+                <button class="grade-btn" onclick="selectGrade('أول2')">أول2</button>
+                <button class="grade-btn" onclick="selectGrade('ثاني1')">ثاني1</button>
+                <button class="grade-btn" onclick="selectGrade('ثاني2')">ثاني2</button>
+                <button class="grade-btn" onclick="selectGrade('ثالث1')">ثالث1</button>
+                <button class="grade-btn" onclick="selectGrade('ثالث2')">ثالث2</button>
+                <button class="grade-btn" onclick="selectGrade('ثالث3')">ثالث3</button>
+            </div>
+            <input type="hidden" id="selectedGrade" value="">
+        </div>
+        
+        <div class="student-form">
+            <div class="form-group">
+                <input type="text" id="studentName" class="student-input" placeholder="ادخل اسم الطالب ثم اضغط Enter" onkeydown="handleEnterKey(event)">
+            </div>
+            <button class="btn" onclick="addStudent()">إضافة طالب</button>
+        </div>
+        
+        <div class="form-group">
+            <textarea id="multipleStudents" class="multi-student-textarea" placeholder="ادخل أسماء الطلاب، كل اسم في سطر مستقل"></textarea>
+        </div>
+        <button class="btn" onclick="addMultipleStudents()">إضافة طلاب</button>
+        
+        <div class="grade-filter">
+            <label for="filterGrade">تصفية حسب الصف:</label>
+            <select id="filterGrade" onchange="filterStudents()">
+                <option value="all">عرض الكل</option>
+                <option value="أول1">أول1</option>
+                <option value="أول2">أول2</option>
+                <option value="ثاني1">ثاني1</option>
+                <option value="ثاني2">ثاني2</option>
+                <option value="ثالث1">ثالث1</option>
+                <option value="ثالث2">ثالث2</option>
+                <option value="ثالث3">ثالث3</option>
+            </select>
+            
+            <button class="btn export-btn" onclick="exportToCSV()">تصدير إلى CSV</button>
+            <button class="btn" onclick="clearAllData()" style="background-color: #dc3545;">مسح الكل</button>
+        </div>
+        
+        <table class="students-table" id="studentsTable">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>الصف</th>
+                    <th>السلوك</th>
+                    <th>الدرجة</th>
+                    <th>م</th>
+                    <th>و</th>
+                    <th>حفظ</th>
+                    <th>حذف</th>
+                </tr>
+            </thead>
+            <tbody id="studentsList">
+                <!-- سيتم إضافة الطلاب هنا ديناميكيًا -->
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- تبويب جدول السلوك -->
+    <div id="behavior" class="tab-content">
+        <h2>جدول السلوك</h2>
+        <table class="students-table" id="behaviorTable">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>الصف</th>
+                    <th>السلوك</th>
+                    <th>الدرجة</th>
+                    <th>م</th>
+                    <th>و</th>
+                    <th>تاريخ الإضافة</th>
+                    <th>ملاحظات</th>
+                    <th>إرسال</th>
+                    <th>حذف</th>
+                </tr>
+            </thead>
+            <tbody id="behaviorList">
+                <!-- سيتم عرض بيانات السلوك هنا -->
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- تبويب الكتب الدراسية -->
+    <div id="books" class="tab-content">
+        <h2>الكتب الدراسية</h2>
+        <iframe src="https://ktby.net" class="books-iframe" title="الكتب الدراسية"></iframe>
+    </div>
+    
+    <!-- تبويب الوسائط -->
+    <div id="media" class="tab-content">
+        <h2>الوسائط التعليمية</h2>
+        
+        <div class="media-upload-container">
+            <button class="media-grade-btn" onclick="selectMediaGrade('أول متوسط')">أول متوسط</button>
+            <button class="media-grade-btn" onclick="selectMediaGrade('ثاني متوسط')">ثاني متوسط</button>
+            <button class="media-grade-btn" onclick="selectMediaGrade('ثالث متوسط')">ثالث متوسط</button>
+        </div>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <label for="imageUpload" class="file-input-label">
+                <span>رفع صورة</span>
+                <input type="file" id="imageUpload" class="file-input" accept="image/*" onchange="handleFileUpload(this.files, 'image')">
+            </label>
+            
+            <label for="videoUpload" class="file-input-label">
+                <span>رفع فيديو</span>
+                <input type="file" id="videoUpload" class="file-input" accept="video/*" onchange="handleFileUpload(this.files, 'video')">
+            </label>
+            
+            <label for="pdfUpload" class="file-input-label">
+                <span>رفع PDF</span>
+                <input type="file" id="pdfUpload" class="file-input" accept=".pdf" onchange="handleFileUpload(this.files, 'pdf')">
+            </label>
+        </div>
+        
+        <div class="media-files-container" id="mediaFilesContainer">
+            <!-- سيتم عرض الملفات المرفوعة هنا -->
+        </div>
+    </div>
+    
+    <!-- تبويب يوتيوب الجديد -->
+    <div id="youtube" class="tab-content">
+        <h2>مقاطع يوتيوب التعليمية</h2>
+        
+        <div class="youtube-form">
+            <h3>إضافة فيديو من يوتيوب</h3>
+            <div class="youtube-input-group">
+                <input type="text" id="youtubeUrl" class="youtube-input" placeholder="أدخل رابط فيديو يوتيوب (مثال: https://www.youtube.com/watch?v=abc123)" />
+                <button class="youtube-add-btn" onclick="addYoutubeVideo()">إضافة الفيديو</button>
+            </div>
+            <p style="text-align: center; color: #666; margin: 0;">يمكنك إضافة أي فيديو من يوتيوب عن طريق نسخ الرابط ولصقه هنا</p>
+        </div>
+        
+        <div class="youtube-videos-container" id="youtubeVideosContainer">
+            <!-- سيتم عرض فيديوهات اليوتيوب هنا -->
+        </div>
+    </div>
+    
+    <!-- نافذة عرض الصورة الكاملة -->
+    <div id="imageModal" class="image-modal" onclick="closeModal()">
+        <span class="close-modal" onclick="closeModal(event)">&times;</span>
+        <img id="modalImage" class="modal-content" onclick="toggleZoom(event)">
+    </div>
+
+    <!-- شريط الحالة -->
+    <div class="status-bar">
+        <div class="auto-save-status">
+            <span class="save-indicator" id="saveIndicator"></span>
+            <span id="saveStatus">جميع البيانات محفوظة</span>
+        </div>
+        <div>نظام المدرسة - الحفظ التلقائي مفعل</div>
+    </div>
 
     <script>
-        // DOM Cache - يبقى كما هو
+        // DOM Cache
         const domCache = {
             studentsList: document.getElementById('studentsList'),
             behaviorList: document.getElementById('behaviorList'),
@@ -26,7 +1051,9 @@
             multipleStudents: document.getElementById('multipleStudents'),
             filterGrade: document.getElementById('filterGrade'),
             youtubeUrl: document.getElementById('youtubeUrl'),
-            youtubeVideosContainer: document.getElementById('youtubeVideosContainer')
+            youtubeVideosContainer: document.getElementById('youtubeVideosContainer'),
+            saveIndicator: document.getElementById('saveIndicator'),
+            saveStatus: document.getElementById('saveStatus')
         };
         
         // بيانات التطبيق
@@ -38,6 +1065,7 @@
         let youtubeVideos = [];
         let currentMediaGrade = '';
         const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+        let autoSaveTimeout = null;
         
         // تحميل البيانات عند بدء التشغيل
         document.addEventListener('DOMContentLoaded', function() {
@@ -48,29 +1076,82 @@
             
             // إضافة event listener للحفظ التلقائي عند مغادرة الصفحة
             window.addEventListener('beforeunload', autoSaveData);
+            
+            // بدء عملية الحفظ التلقائي الدوري
+            setInterval(autoSaveData, 30000); // حفظ كل 30 ثانية
         });
         
         // دالة الحفظ التلقائي
         function autoSaveData() {
-            saveData();
+            if (autoSaveTimeout) {
+                clearTimeout(autoSaveTimeout);
+            }
+            
+            domCache.saveIndicator.classList.add('saving');
+            domCache.saveStatus.textContent = 'جاري الحفظ...';
+            
+            autoSaveTimeout = setTimeout(() => {
+                if (saveData()) {
+                    domCache.saveIndicator.classList.remove('saving');
+                    domCache.saveStatus.textContent = 'جميع البيانات محفوظة';
+                    
+                    // عرض رسالة نجاح مؤقتة
+                    const alert = document.createElement('div');
+                    alert.className = 'alert alert-success';
+                    alert.textContent = 'تم الحفظ التلقائي بنجاح';
+                    document.body.appendChild(alert);
+                    
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 2000);
+                }
+            }, 1000);
         }
         
-        // دالة فتح التبويب - تبقى كما هي
+        // دالة فتح التبويب
         function openTab(evt, tabName) {
-            // ... الكود الحالي
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+            
+            const tabs = document.getElementsByClassName("tab");
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+            
+            if (tabName === 'behavior') {
+                updateBehaviorTable();
+            } else if (tabName === 'media') {
+                updateMediaFilesDisplay();
+            } else if (tabName === 'youtube') {
+                updateYoutubeVideosDisplay();
+            }
         }
         
-        // دالة اختيار الصف - تبقى كما هي
+        // دالة اختيار الصف
         function selectGrade(grade) {
-            // ... الكود الحالي
+            const gradeBtns = document.querySelectorAll('.grade-btn');
+            gradeBtns.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            selectedGradeBtn = event.target;
+            domCache.selectedGrade.value = grade;
         }
         
-        // دالة معالجة زر Enter - تبقى كما هي
+        // دالة معالجة زر Enter
         function handleEnterKey(event) {
-            // ... الكود الحالي
+            if (event.key === 'Enter') {
+                addStudent();
+            }
         }
         
-        // دالة إضافة طالب - نضيف حفظ تلقائي بعد الإضافة
+        // دالة إضافة طالب
         function addStudent() {
             const studentName = domCache.studentName.value;
             const grade = domCache.selectedGrade.value;
@@ -87,10 +1168,10 @@
             
             addStudentToTable(studentName, grade);
             domCache.studentName.value = '';
-            saveData(); // حفظ تلقائي بعد الإضافة
+            autoSaveData();
         }
         
-        // دالة إضافة عدة طلاب - نضيف حفظ تلقائي بعد الإضافة
+        // دالة إضافة عدة طلاب
         function addMultipleStudents() {
             const studentsText = domCache.multipleStudents.value;
             const grade = domCache.selectedGrade.value;
@@ -112,32 +1193,152 @@
             });
             
             domCache.multipleStudents.value = '';
-            saveData(); // حفظ تلقائي بعد الإضافة
+            autoSaveData();
         }
         
-        // دالة إضافة طالب للجدول - تبقى كما هي
+        // دالة إضافة طالب للجدول
         function addStudentToTable(name, grade) {
-            // ... الكود الحالي
+            const tbody = domCache.studentsList;
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-grade', grade);
+            
+            const studentId = Date.now();
+            
+            tr.innerHTML = `
+                <td>${name}</td>
+                <td>
+                    <select class="grade-select" onchange="updateStudentGrade(${studentId}, this.value)">
+                        <option value="أول1" ${grade === 'أول1' ? 'selected' : ''}>أول1</option>
+                        <option value="أول2" ${grade === 'أول2' ? 'selected' : ''}>أول2</option>
+                        <option value="ثاني1" ${grade === 'ثاني1' ? 'selected' : ''}>ثاني1</option>
+                        <option value="ثاني2" ${grade === 'ثاني2' ? 'selected' : ''}>ثاني2</option>
+                        <option value="ثالث1" ${grade === 'ثالث1' ? 'selected' : ''}>ثالث1</option>
+                        <option value="ثالث2" ${grade === 'ثالث2' ? 'selected' : ''}>ثالث2</option>
+                        <option value="ثالث3" ${grade === 'ثالث3' ? 'selected' : ''}>ثالث3</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="behavior-select" onchange="updateBehavior(${studentId}, this.value)">
+                        <option value="">اختر السلوك</option>
+                        <option value="نسى الكتاب">نسى الكتاب (-2)</option>
+                        <option value="التحدث">التحدث (-2)</option>
+                        <option value="نائم">نائم (-2)</option>
+                        <option value="مشاجرة">مشاجرة (-2)</option>
+                        <option value="نسى القلم">نسى القلم (-2)</option>
+                        <option value="أخرى">أخرى (-2)</option>
+                        <option value="رجوع">رجوع</option>
+                    </select>
+                </td>
+                <td>
+                    <div class="score-control">
+                        <button class="score-btn" onclick="updateScore(${studentId}, 'score', -1)">-</button>
+                        <span class="score-value" id="score-${studentId}">20</span>
+                        <button class="score-btn" onclick="updateScore(${studentId}, 'score', 1)">+</button>
+                    </div>
+                </td>
+                <td>
+                    <div class="score-control">
+                        <button class="score-btn" onclick="updateScore(${studentId}, 'm', -1)">-</button>
+                        <span class="score-value" id="m-${studentId}">10</span>
+                        <button class="score-btn" onclick="updateScore(${studentId}, 'm', 1)">+</button>
+                    </div>
+                </td>
+                <td>
+                    <div class="score-control">
+                        <button class="score-btn" onclick="updateScore(${studentId}, 'w', -1)">-</button>
+                        <span class="score-value" id="w-${studentId}">10</span>
+                        <button class="score-btn" onclick="updateScore(${studentId}, 'w', 1)">+</button>
+                    </div>
+                </td>
+                <td><button class="action-btn save-btn" onclick="saveStudent(${studentId})">حفظ</button></td>
+                <td><button class="action-btn delete-btn" onclick="deleteStudent(${studentId})">حذف</button></td>
+            `;
+            
+            studentsData.push({
+                id: studentId,
+                name: name,
+                grade: grade,
+                behavior: '',
+                score: 20,
+                mScore: 10,
+                wScore: 10,
+                element: tr,
+                notes: ''
+            });
+            
+            tbody.appendChild(tr);
+            sortStudentsTable();
+            filterStudents();
+            autoSaveData();
         }
         
-        // دالة تحديث صف الطالب - نضيف حفظ تلقائي بعد التحديث
+        // دالة تحديث صف الطالب
         function updateStudentGrade(studentId, newGrade) {
             const student = studentsData.find(s => s.id === studentId);
             if (!student) return;
             
             student.grade = newGrade;
             student.element.setAttribute('data-grade', newGrade);
-            saveData(); // حفظ تلقائي بعد التحديث
+            autoSaveData();
         }
         
-        // دالة تحديث السلوك - نضيف حفظ تلقائي بعد التحديث
+        // دالة تحديث السلوك
         function updateBehavior(studentId, selectedBehavior) {
-            // ... الكود الحالي حتى النهاية
-            saveData(); // حفظ تلقائي بعد التحديث
+            const student = studentsData.find(s => s.id === studentId);
+            if (!student) return;
+            
+            const gradeCell = document.querySelector(`tr[data-grade="${student.grade}"] #score-${studentId}`);
+            
+            if (selectedBehavior === '') return;
+            
+            if (selectedBehavior === 'رجوع') {
+                const behaviorRecord = behaviorData.find(b => b.studentId === studentId);
+                if (behaviorRecord && behaviorRecord.behaviors.length > 1) {
+                    const lastBehavior = behaviorRecord.behaviors.pop();
+                    student.score = behaviorRecord.behaviors.length > 0 ? 
+                        behaviorRecord.behaviors[behaviorRecord.behaviors.length - 1].score : 20;
+                    
+                    gradeCell.textContent = student.score;
+                    
+                    autoSaveData();
+                    updateBehaviorTable();
+                }
+                return;
+            }
+            
+            let newScore = Math.max(0, student.score - 2);
+            
+            let behaviorRecord = behaviorData.find(b => b.studentId === studentId);
+            
+            if (!behaviorRecord) {
+                behaviorRecord = {
+                    studentId: studentId,
+                    name: student.name,
+                    grade: student.grade,
+                    behaviors: [],
+                    notes: ''
+                };
+                behaviorData.push(behaviorRecord);
+            }
+            
+            const behaviorEntry = {
+                behavior: selectedBehavior,
+                date: new Date(),
+                score: newScore,
+                mScore: student.mScore,
+                wScore: student.wScore
+            };
+            
+            behaviorRecord.behaviors.push(behaviorEntry);
+            student.behavior = selectedBehavior;
+            student.score = newScore;
+            gradeCell.textContent = newScore;
+            
+            autoSaveData();
             updateBehaviorTable();
         }
         
-        // دالة تحديث الدرجات - نضيف حفظ تلقائي بعد التحديث
+        // دالة تحديث الدرجات
         function updateScore(studentId, type, change) {
             const student = studentsData.find(s => s.id === studentId);
             if (!student) return;
@@ -153,19 +1354,19 @@
                 document.getElementById(`w-${studentId}`).textContent = student.wScore;
             }
             
-            saveData(); // حفظ تلقائي بعد التحديث
+            autoSaveData();
         }
         
-        // دالة حفظ الطالب - تبقى كما هي
+        // دالة حفظ الطالب
         function saveStudent(studentId) {
             const student = studentsData.find(s => s.id === studentId);
             if (student) {
-                saveData();
+                autoSaveData();
                 showAlert(`تم حفظ بيانات الطالب: ${student.name}`, 'success');
             }
         }
         
-        // دالة حذف الطالب - نضيف حفظ تلقائي بعد الحذف
+        // دالة حذف الطالب
         function deleteStudent(studentId) {
             if (confirm('هل أنت متأكد من حذف هذا الطالب؟')) {
                 const index = studentsData.findIndex(s => s.id === studentId);
@@ -178,13 +1379,13 @@
                         behaviorData.splice(behaviorIndex, 1);
                     }
                     
-                    saveData(); // حفظ تلقائي بعد الحذف
+                    autoSaveData();
                     updateBehaviorTable();
                 }
             }
         }
         
-        // دالة حذف سجل السلوك - نضيف حفظ تلقائي بعد الحذف
+        // دالة حذف سجل السلوك
         function deleteBehaviorRecord(studentId, index) {
             const behaviorRecord = behaviorData.find(b => b.studentId === studentId);
             if (behaviorRecord && behaviorRecord.behaviors.length > index) {
@@ -195,119 +1396,342 @@
                     behaviorData.splice(recordIndex, 1);
                 }
                 
-                saveData(); // حفظ تلقائي بعد الحذف
+                autoSaveData();
                 updateBehaviorTable();
             }
         }
         
-        // دالة تصفية الطلاب - تبقى كما هي
+        // دالة تصفية الطلاب
         function filterStudents() {
-            // ... الكود الحالي
+            const selectedGrade = domCache.filterGrade.value;
+            const rows = document.querySelectorAll('#studentsList tr');
+            
+            rows.forEach(row => {
+                const rowGrade = row.getAttribute('data-grade');
+                if (selectedGrade === 'all' || rowGrade === selectedGrade) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
         }
         
-        // دالة ترتيب جدول الطلاب - تبقى كما هي
+        // دالة ترتيب جدول الطلاب
         function sortStudentsTable() {
-            // ... الكود الحالي
+            const tbody = domCache.studentsList;
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            rows.sort((a, b) => {
+                const nameA = a.cells[0].textContent.trim().toLowerCase();
+                const nameB = b.cells[0].textContent.trim().toLowerCase();
+                return nameA.localeCompare(nameB, 'ar');
+            });
+            
+            rows.forEach(row => tbody.appendChild(row));
         }
         
-        // دالة تحديث جدول السلوك - تبقى كما هي
+        // دالة تحديث جدول السلوك
         function updateBehaviorTable() {
-            // ... الكود الحالي
+            const tbody = domCache.behaviorList;
+            tbody.innerHTML = '';
+            
+            behaviorData.forEach(record => {
+                const tr = document.createElement('tr');
+                
+                tr.innerHTML = `
+                    <td>${record.name}</td>
+                    <td>${record.grade}</td>
+                    <td class="behavior-history"></td>
+                    <td>${record.behaviors.length > 0 ? record.behaviors[record.behaviors.length - 1].score : 20}</td>
+                    <td>${record.behaviors.length > 0 ? record.behaviors[record.behaviors.length - 1].mScore : 10}</td>
+                    <td>${record.behaviors.length > 0 ? record.behaviors[record.behaviors.length - 1].wScore : 10}</td>
+                    <td></td>
+                    <td><input type="text" class="notes-input" value="${record.notes}" onchange="updateNotes(${record.studentId}, this.value)"></td>
+                    <td><button class="whatsapp-btn" onclick="sendWhatsApp(${record.studentId})">واتساب</button></td>
+                    <td><button class="action-btn delete-btn" onclick="deleteBehaviorStudent(${record.studentId})">حذف</button></td>
+                `;
+                
+                const behaviorCell = tr.querySelector('.behavior-history');
+                record.behaviors.forEach((behavior, index) => {
+                    const behaviorItem = document.createElement('div');
+                    behaviorItem.className = 'behavior-item';
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'action-btn delete-btn';
+                    deleteBtn.style.marginLeft = '5px';
+                    deleteBtn.style.padding = '2px 5px';
+                    deleteBtn.style.fontSize = '12px';
+                    deleteBtn.textContent = 'حذف';
+                    deleteBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        deleteBehaviorRecord(record.studentId, index);
+                    };
+                    
+                    behaviorItem.innerHTML = `
+                        <span>${behavior.behavior}</span>
+                        <span class="behavior-date">${formatDate(behavior.date)}</span>
+                    `;
+                    behaviorItem.appendChild(deleteBtn);
+                    behaviorCell.appendChild(behaviorItem);
+                });
+                
+                const dateCell = tr.cells[6];
+                if (record.behaviors.length > 0) {
+                    dateCell.textContent = formatDate(record.behaviors[0].date);
+                }
+                
+                tbody.appendChild(tr);
+            });
         }
         
-        // دالة حذف طالب من جدول السلوك - نضيف حفظ تلقائي بعد الحذف
+        // دالة حذف طالب من جدول السلوك
         function deleteBehaviorStudent(studentId) {
             if (confirm('هل أنت متأكد من حذف جميع سجلات سلوك هذا الطالب؟')) {
                 const index = behaviorData.findIndex(b => b.studentId === studentId);
                 if (index !== -1) {
                     behaviorData.splice(index, 1);
-                    saveData(); // حفظ تلقائي بعد الحذف
+                    autoSaveData();
                     updateBehaviorTable();
                 }
             }
         }
         
-        // دالة تحديث الملاحظات - نضيف حفظ تلقائي بعد التحديث
+        // دالة تحديث الملاحظات
         function updateNotes(studentId, notes) {
             const record = behaviorData.find(b => b.studentId === studentId);
             if (record) {
                 record.notes = notes;
-                saveData(); // حفظ تلقائي بعد التحديث
+                autoSaveData();
             }
         }
         
-        // دالة إرسال عبر واتساب - تبقى كما هي
+        // دالة إرسال عبر واتساب
         function sendWhatsApp(studentId) {
-            // ... الكود الحالي
+            const record = behaviorData.find(b => b.studentId === studentId);
+            if (record && record.behaviors.length > 0) {
+                const lastBehavior = record.behaviors[record.behaviors.length - 1];
+                
+                let message = `بيانات الطالب: ${record.name}\n`;
+                message += `الصف: ${record.grade}\n`;
+                message += `آخر سلوك: ${lastBehavior.behavior}\n`;
+                message += `الدرجة الحالية: ${lastBehavior.score}\n`;
+                message += `م: ${lastBehavior.mScore}\n`;
+                message += `و: ${lastBehavior.wScore}\n`;
+                message += `آخر تاريخ: ${formatDate(lastBehavior.date)}\n`;
+                message += `ملاحظات: ${record.notes || 'لا توجد ملاحظات'}`;
+                
+                const encodedMessage = encodeURIComponent(message);
+                window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
+            }
         }
         
-        // دالة تنسيق التاريخ - تبقى كما هي
+        // دالة تنسيق التاريخ
         function formatDate(date) {
-            // ... الكود الحالي
+            const d = new Date(date);
+            return d.toLocaleDateString('ar-EG') + ' ' + d.toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'});
         }
         
-        // دالة التصدير إلى CSV - تبقى كما هي
+        // دالة التصدير إلى CSV
         function exportToCSV() {
-            // ... الكود الحالي
+            let csvContent = "الاسم,الصف,الدرجة,م,و\n";
+            
+            studentsData.forEach(student => {
+                csvContent += `${student.name},${student.grade},${student.score},${student.mScore},${student.wScore}\n`;
+            });
+            
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "كشف_الطلاب.csv");
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         }
         
-        // دالة اختيار صف الوسائط - تبقى كما هي
+        // دالة مسح جميع البيانات
+        function clearAllData() {
+            if (confirm('هل أنت متأكد من مسح جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                studentsData = [];
+                behaviorData = [];
+                mediaFiles = [];
+                youtubeVideos = [];
+                
+                domCache.studentsList.innerHTML = '';
+                domCache.behaviorList.innerHTML = '';
+                domCache.mediaFilesContainer.innerHTML = '';
+                domCache.youtubeVideosContainer.innerHTML = '';
+                
+                localStorage.removeItem('schoolSystemData');
+                
+                showAlert('تم مسح جميع البيانات بنجاح', 'success');
+            }
+        }
+        
+        // دالة اختيار صف الوسائط
         function selectMediaGrade(grade) {
-            // ... الكود الحالي
+            currentMediaGrade = grade;
+            const buttons = document.querySelectorAll('.media-grade-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            updateMediaFilesDisplay();
         }
         
-        // دالة معالجة رفع الملفات - نضيف حفظ تلقائي بعد الرفع
+        // دالة معالجة رفع الملفات
         function handleFileUpload(files, type) {
-            // ... الكود الحالي حتى النهاية
-            reader.onload = function(e) {
-                mediaFiles.push({
-                    id: fileId,
-                    name: file.name,
-                    type: type,
-                    grade: currentMediaGrade,
-                    size: file.size,
-                    lastModified: file.lastModified,
-                    data: e.target.result
-                });
+            if (!currentMediaGrade) {
+                showAlert('الرجاء اختيار الصف أولاً', 'error');
+                return;
+            }
+            
+            if (files.length === 0) return;
+            
+            const file = files[0];
+            
+            if (file.size > MAX_FILE_SIZE) {
+                showAlert('حجم الملف كبير جداً (الحد الأقصى 10MB)', 'error');
+                return;
+            }
+            
+            const progressId = 'progress-' + Date.now();
+            const progressContainer = document.createElement('div');
+            progressContainer.className = 'file-upload-progress';
+            progressContainer.innerHTML = `
+                <div class="progress-bar">
+                    <div class="progress" id="${progressId}"></div>
+                </div>
+                <div class="upload-status">جاري رفع ${file.name}...</div>
+            `;
+            document.getElementById('media').appendChild(progressContainer);
+            progressContainer.style.display = 'block';
+            const progressBar = document.getElementById(progressId);
+            
+            // محاكاة عملية الرفع
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                progressBar.style.width = `${progress}%`;
                 
-                progressBar.style.width = '100%';
-                progressBar.style.backgroundColor = '#28a745';
-                progressContainer.querySelector('.upload-status').textContent = 'تم رفع الملف بنجاح';
-                
-                saveData(); // حفظ تلقائي بعد الرفع
-                updateMediaFilesDisplay();
-                
-                showAlert('تم رفع الملف بنجاح: ' + file.name, 'success');
-                
-                setTimeout(() => {
-                    progressContainer.style.opacity = '0';
-                    setTimeout(() => progressContainer.remove(), 500);
-                }, 3000);
-            };
-            // ... باقي الكود
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    
+                    const fileId = Date.now();
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        mediaFiles.push({
+                            id: fileId,
+                            name: file.name,
+                            type: type,
+                            grade: currentMediaGrade,
+                            size: file.size,
+                            lastModified: file.lastModified,
+                            data: e.target.result
+                        });
+                        
+                        progressBar.style.width = '100%';
+                        progressBar.style.backgroundColor = '#28a745';
+                        progressContainer.querySelector('.upload-status').textContent = 'تم رفع الملف بنجاح';
+                        
+                        autoSaveData();
+                        updateMediaFilesDisplay();
+                        
+                        showAlert('تم رفع الملف بنجاح: ' + file.name, 'success');
+                        
+                        setTimeout(() => {
+                            progressContainer.style.opacity = '0';
+                            setTimeout(() => progressContainer.remove(), 500);
+                        }, 3000);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }, 100);
         }
         
-        // دالة عرض الملفات المرفوعة - تبقى كما هي
+        // دالة عرض الملفات المرفوعة
         function updateMediaFilesDisplay() {
-            // ... الكود الحالي
+            const container = domCache.mediaFilesContainer;
+            container.innerHTML = '';
+            
+            let filesToDisplay = currentMediaGrade 
+                ? mediaFiles.filter(file => file.grade === currentMediaGrade)
+                : mediaFiles;
+            
+            if (filesToDisplay.length === 0) {
+                container.innerHTML = '<p style="text-align:center;grid-column:1/-1">لا توجد ملفات مرفوعة لهذا الصف</p>';
+                return;
+            }
+            
+            filesToDisplay.forEach(file => {
+                const card = document.createElement('div');
+                card.className = 'media-file-card';
+                card.setAttribute('data-file-id', file.id);
+                
+                let previewContent = '';
+                if (file.type === 'image') {
+                    previewContent = `
+                        <img 
+                            src="${file.data}" 
+                            alt="${file.name}" 
+                            loading="lazy"
+                            onclick="openImageModal('${file.data}')"
+                        >`;
+                } else if (file.type === 'video') {
+                    previewContent = `
+                        <video controls preload="metadata">
+                            <source src="${file.data}" type="video/mp4">
+                            متصفحك لا يدعم تشغيل الفيديو
+                        </video>
+                    `;
+                } else if (file.type === 'pdf') {
+                    previewContent = `
+                        <iframe 
+                            src="${file.data}" 
+                            style="width:100%; height:150px;" 
+                            frameborder="0"
+                            loading="lazy"
+                        ></iframe>
+                    `;
+                }
+                
+                card.innerHTML = `
+                    <button class="media-file-delete" onclick="deleteMediaFile(${file.id}, event)">×</button>
+                    ${previewContent}
+                    <div class="media-file-info">
+                        <div class="media-file-name" title="${file.name}">${truncateFileName(file.name)}</div>
+                        <div class="media-file-grade">${file.grade}</div>
+                        <div class="file-size">${formatFileSize(file.size)}</div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
         }
         
-        // دالة فتح الصورة في نافذة كبيرة - تبقى كما هي
+        // دالة فتح الصورة في نافذة كبيرة
         function openImageModal(imageSrc) {
-            // ... الكود الحالي
+            domCache.modalImage.src = imageSrc;
+            domCache.modalImage.classList.remove('zoomed');
+            domCache.imageModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
         }
         
-        // دالة التكبير/التصغير - تبقى كما هي
+        // دالة التكبير/التصغير
         function toggleZoom(event) {
-            // ... الكود الحالي
+            event.stopPropagation();
+            domCache.modalImage.classList.toggle('zoomed');
         }
         
-        // دالة إغلاق نافذة الصورة - تبقى كما هي
+        // دالة إغلاق نافذة الصورة
         function closeModal(event) {
-            // ... الكود الحالي
+            if (event) event.stopPropagation();
+            domCache.imageModal.style.display = 'none';
+            document.body.style.overflow = 'auto';
         }
         
-        // دالة حذف الملف - نضيف حفظ تلقائي بعد الحذف
+        // دالة حذف الملف
         function deleteMediaFile(fileId, event) {
             if (event) event.stopPropagation();
             
@@ -315,24 +1739,33 @@
                 const index = mediaFiles.findIndex(f => f.id === fileId);
                 if (index !== -1) {
                     mediaFiles.splice(index, 1);
-                    saveData(); // حفظ تلقائي بعد الحذف
+                    autoSaveData();
                     updateMediaFilesDisplay();
                     showAlert('تم حذف الملف بنجاح', 'success');
                 }
             }
         }
         
-        // دالة اختصار اسم الملف - تبقى كما هي
+        // دالة اختصار اسم الملف
         function truncateFileName(name, maxLength = 20) {
-            // ... الكود الحالي
+            if (name.length <= maxLength) return name;
+            const extIndex = name.lastIndexOf('.');
+            if (extIndex === -1) return name.substring(0, maxLength) + '...';
+            
+            const ext = name.substring(extIndex);
+            const nameWithoutExt = name.substring(0, extIndex);
+            const truncatedName = nameWithoutExt.substring(0, maxLength - ext.length - 3) + '...';
+            return truncatedName + ext;
         }
         
-        // دالة تنسيق حجم الملف - تبقى كما هي
+        // دالة تنسيق حجم الملف
         function formatFileSize(bytes) {
-            // ... الكود الحالي
+            if (bytes < 1024) return bytes + ' بايت';
+            else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' كيلوبايت';
+            else return (bytes / 1048576).toFixed(1) + ' ميجابايت';
         }
         
-        // دالة إضافة فيديو يوتيوب - نضيف حفظ تلقائي بعد الإضافة
+        // دالة إضافة فيديو يوتيوب
         function addYoutubeVideo() {
             const url = domCache.youtubeUrl.value.trim();
             
@@ -363,30 +1796,67 @@
             youtubeVideos.push(videoData);
             domCache.youtubeUrl.value = '';
             
-            saveData(); // حفظ تلقائي بعد الإضافة
+            autoSaveData();
             updateYoutubeVideosDisplay();
             showAlert('تم إضافة الفيديو بنجاح', 'success');
         }
         
-        // دالة عرض فيديوهات اليوتيوب - تبقى كما هي
+        // دالة عرض فيديوهات اليوتيوب
         function updateYoutubeVideosDisplay() {
-            // ... الكود الحالي
+            const container = domCache.youtubeVideosContainer;
+            container.innerHTML = '';
+            
+            if (youtubeVideos.length === 0) {
+                container.innerHTML = `
+                    <div class="youtube-empty">
+                        <p>لا توجد فيديوهات مضافة حتى الآن</p>
+                        <p>استخدم النموذج أعلاه لإضافة فيديوهات من يوتيوب</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            youtubeVideos.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'youtube-video-card';
+                card.setAttribute('data-video-id', video.id);
+                
+                card.innerHTML = `
+                    <iframe 
+                        class="youtube-video-iframe"
+                        src="https://www.youtube.com/embed/${video.videoId}"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                    </iframe>
+                    <div class="youtube-video-info">
+                        <div class="youtube-video-title">${video.title}</div>
+                        <div class="youtube-video-date">${formatDate(video.date)}</div>
+                        <div class="youtube-video-actions">
+                            <a href="${video.url}" target="_blank" class="youtube-watch-btn">مشاهدة على يوتيوب</a>
+                            <button class="youtube-delete-btn" onclick="deleteYoutubeVideo(${video.id})">حذف</button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
         }
         
-        // دالة حذف فيديو يوتيوب - نضيف حفظ تلقائي بعد الحذف
+        // دالة حذف فيديو يوتيوب
         function deleteYoutubeVideo(videoId) {
             if (confirm('هل أنت متأكد من حذف هذا الفيديو؟')) {
                 const index = youtubeVideos.findIndex(v => v.id === videoId);
                 if (index !== -1) {
                     youtubeVideos.splice(index, 1);
-                    saveData(); // حفظ تلقائي بعد الحذف
+                    autoSaveData();
                     updateYoutubeVideosDisplay();
                     showAlert('تم حذف الفيديو بنجاح', 'success');
                 }
             }
         }
         
-        // دالة حفظ البيانات - تحسينها لتعمل بشكل أفضل
+        // دالة حفظ البيانات
         function saveData() {
             try {
                 const dataToSave = {
@@ -424,7 +1894,7 @@
             }
         }
         
-        // دالة تحميل البيانات - تحسينها لاستعادة البيانات بشكل صحيح
+        // دالة تحميل البيانات
         function loadData() {
             try {
                 const savedData = localStorage.getItem('schoolSystemData');
@@ -528,9 +1998,17 @@
             }
         }
         
-        // دالة عرض التنبيهات - تبقى كما هي
+        // دالة عرض التنبيهات
         function showAlert(message, type = 'info') {
-            // ... الكود الحالي
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.style.opacity = '0';
+                setTimeout(() => alertDiv.remove(), 500);
+            }, 5000);
         }
     </script>
 </body>
